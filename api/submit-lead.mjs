@@ -1,11 +1,12 @@
 /**
  * ОПОРА — Vercel Function for incoming website enquiries.
- * The verified sender address and API key exist only as environment variables.
+ * Yandex application password exists only as a secret environment variable.
  * The business recipient defaults to the site owner's designated inbox.
  * No credentials are delivered to browsers or committed to GitHub.
  *
- * Compatible with Vercel Node.js Functions, no third-party npm dependencies.
+ * Compatible with Vercel Node.js Functions.
  */
+import nodemailer from 'nodemailer';
 const cities = new Set(['Москва', 'Московская область', 'Казань', 'Уфа', 'Другой регион']);
 const topics = new Set([
   '', 'Трещины и деформации', 'Проблемы с фундаментом',
@@ -72,10 +73,10 @@ export default async function handler(request, response) {
     return reply(response, 422, {ok: false, message: 'Обновите страницу и повторите отправку.'});
   }
 
-  const key = process.env.RESEND_API_KEY;
+  const password = process.env.YANDEX_APP_PASSWORD;
+  const user = process.env.YANDEX_SMTP_USER || 'artur.stroyekspert@yandex.ru';
   const to = process.env.OPORA_MAIL_TO || 'artur.stroyekspert@yandex.ru';
-  const from = process.env.OPORA_MAIL_FROM;
-  if (!key || !to || !from) {
+  if (!password) {
     return reply(response, 503, {ok: false, message: 'Сервис отправки пока не настроен.'});
   }
   const content = [
@@ -85,25 +86,38 @@ export default async function handler(request, response) {
     'Описание ситуации:', message, '',
     `Дата (Москва): ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })}`
   ].join('\n');
-  const controller = new AbortController();
-  const abortAfter = setTimeout(() => controller.abort(), 9500);
+  const transport = nodemailer.createTransport({
+    host: 'smtp.yandex.ru', port: 465, secure: true,
+    auth: {user, pass: password},
+    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 15000,
+    disableFileAccess: true, disableUrlAccess: true,
+    tls: {minVersion: 'TLSv1.2'}
+  });
+  let timeout;
   try {
-    const result = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {'Content-Type': 'application/json', Authorization: `Bearer ${key}`},
-      body: JSON.stringify({from, to: [to], subject: `ОПОРА · Новая заявка · ${city}`, text: content})
-    });
+    const result = await Promise.race([
+      transport.sendMail({
+        from: {name: 'ОПОРА — заявки с сайта', address: user},
+        to: [{address: to}], subject: `ОПОРА · Новая заявка · ${city}`, text: content
+      }),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => {
+          transport.close();
+          const error = new Error('SMTP deadline exceeded');error.code='ETIMEDOUT';reject(error);
+        }, 25000);
+      })
+    ]);
     // Provider accepts an email; real delivery into an inbox must be separately checked.
-    if (!result.ok) {
-      console.error('Mail provider rejected request, status:', result.status);
+    if (!result.accepted?.some(address => String(address).toLowerCase() === to.toLowerCase())) {
+      console.error('SMTP recipient was not accepted');
       return reply(response, 502, {ok: false, message: genericFailure});
     }
     return reply(response, 200, {ok: true});
   } catch (error) {
-    console.error('Mail provider is unavailable:', error?.name || 'Error');
+    console.error('SMTP delivery failed:', error?.code || 'Error');
     return reply(response, 502, {ok: false, message: genericFailure});
   } finally {
-    clearTimeout(abortAfter);
+    clearTimeout(timeout);
+    transport.close();
   }
 }

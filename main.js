@@ -54,7 +54,7 @@
     submit.disabled=true;
     const caption=submit.innerHTML;submit.textContent='Отправляем заявку…';
     state.textContent='Отправляем обращение. Пожалуйста, не закрывайте страницу.';
-    const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),16000);
+    const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),35000);
     try{
       const response=await fetch(endpoint,{
         method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
