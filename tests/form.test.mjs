@@ -48,3 +48,15 @@ test('mail provider failure is not reported as a successful submission', async (
   globalThis.fetch=async()=>({ok:false,status:429});
   try{const r=await send(valid());assert.equal(r.statusCode,502);assert.equal(r.data.ok,false);}finally{globalThis.fetch=f;for(const k of keys)process.env[k]='';}
 });
+
+test('owner inbox is used when no recipient override is configured', async () => {
+  process.env.RESEND_API_KEY='mock';process.env.OPORA_MAIL_FROM='mock';
+  const previous=globalThis.fetch;
+  let payload;
+  globalThis.fetch=async (_url,opts)=>{payload=JSON.parse(opts.body);return {ok:true,status:200}};
+  try{
+    const result=await send(valid());
+    assert.equal(result.statusCode,200);
+    assert.deepEqual(payload.to,['artur.stroyekspert@yandex.ru']);
+  }finally{globalThis.fetch=previous;for(const key of keys)process.env[key]='';}
+});

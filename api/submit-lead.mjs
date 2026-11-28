@@ -1,7 +1,8 @@
 /**
  * ОПОРА — Vercel Function for incoming website enquiries.
- * The recipient, verified sender address and API key exist only as environment variables.
- * No credentials and no recipient address are delivered to browsers or committed to GitHub.
+ * The verified sender address and API key exist only as environment variables.
+ * The business recipient defaults to the site owner's designated inbox.
+ * No credentials are delivered to browsers or committed to GitHub.
  *
  * Compatible with Vercel Node.js Functions, no third-party npm dependencies.
  */
@@ -72,7 +73,7 @@ export default async function handler(request, response) {
   }
 
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.OPORA_MAIL_TO;
+  const to = process.env.OPORA_MAIL_TO || 'artur.stroyekspert@yandex.ru';
   const from = process.env.OPORA_MAIL_FROM;
   if (!key || !to || !from) {
     return reply(response, 503, {ok: false, message: 'Сервис отправки пока не настроен.'});

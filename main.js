@@ -46,7 +46,7 @@
   }
   $('#lead-type').addEventListener('change',()=>{state.textContent='';state.className='form-state'});
   form?.addEventListener('submit',async e=>{
-    e.preventDefault();state.textContent='';state.className='form-state';
+    e.preventDefault();if(submit.disabled)return;state.textContent='';state.className='form-state';
     const v=values();
     if(!validate(v)){state.textContent='Проверьте выделенные поля.';form.querySelector('[aria-invalid="true"]')?.focus();return}
     if(v.website){return;} // Hidden honeypot.
@@ -63,8 +63,9 @@
       let result={};try{result=await response.json()}catch{}
       if(!response.ok||result.ok!==true)throw new Error(result.message||'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам.');
       state.className='form-state is-success';
-      state.textContent='Спасибо! Заявка принята к отправке. Мы свяжемся с вами по указанному телефону.';
+      state.textContent='Спасибо! Заявка отправлена. Открываем страницу подтверждения…';
       form.reset();if(started)started.value=String(Date.now());
+      window.location.assign('/thank-you');
     }catch(err){
       state.className='form-state is-error';
       if(location.protocol==='file:')state.textContent='Для отправки заявки откройте сайт по опубликованному HTTPS-адресу. Пока можно позвонить нам.';

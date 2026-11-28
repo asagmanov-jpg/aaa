@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="Спасибо за обращение в ОПОРА. Мы свяжемся с вами по указанному телефону.">
+  <title>Спасибо за заявку — ОПОРА</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .thanks-page{min-height:100svh;display:flex;flex-direction:column}
+    .thanks-header{padding:28px 0;border-bottom:1px solid var(--line)}
+    .thanks-main{flex:1;display:flex;align-items:center;padding-block:72px}
+    .thanks-content{max-width:760px}
+    .thanks-label{font-size:14px;color:var(--orange);font-weight:700;margin:0 0 24px}
+    .thanks-content h1{font-size:clamp(38px,6vw,72px);max-width:760px}
+    .thanks-copy{font-size:18px;line-height:1.7;max-width:560px;margin:28px 0 36px;color:var(--charcoal)}
+    .thanks-actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+    .thanks-actions .button{font-size:16px}
+    .thanks-phone{display:inline-flex;align-items:center;min-height:48px;padding:10px 0;font-size:16px;text-decoration:underline;text-underline-offset:5px}
+    .thanks-phone:hover{color:var(--orange)}
+    .thanks-footer{padding-block:24px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+    @media(max-width:680px){.thanks-page .container{width:calc(100% - 40px)}.thanks-main{padding-block:48px}.thanks-actions{align-items:stretch;flex-direction:column}.thanks-actions .button{width:100%}.thanks-copy{font-size:16px}}
+  </style>
+</head>
+<body class="thanks-page">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="thanks-header">
+    <div class="container">
+      <a href="/" class="brand" aria-label="ОПОРА — на главную">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i></span>
+        <span class="brand-word">ОПОРА</span>
+      </a>
+    </div>
+  </header>
+  <main id="main" class="container thanks-main">
+    <div class="thanks-content">
+      <p class="thanks-label">Заявка отправлена</p>
+      <h1>Спасибо за обращение!</h1>
+      <p class="thanks-copy">Мы свяжемся с вами по указанному телефону, чтобы уточнить детали и обсудить вашу задачу.</p>
+      <div class="thanks-actions">
+        <a class="button button-primary" href="/">Вернуться на главную</a>
+        <a class="thanks-phone" href="tel:+79281268832">Позвонить: +7 (928) 126-88-32</a>
+      </div>
+    </div>
+  </main>
+  <footer class="thanks-footer"><div class="container">ОПОРА · Строительно-техническая экспертиза</div></footer>
+</body>
+</html>
