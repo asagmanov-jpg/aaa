@@ -14,11 +14,12 @@ test('GET is rejected',async()=>assert.equal((await send(valid(),{method:'GET'})
 test('invalid phone is rejected',async()=>assert.equal((await send({...valid(),phone:'bad'})).statusCode,422));
 test('missing password returns service unavailable',async()=>assert.equal((await send()).statusCode,503));
 test('successful SMTP send uses TLS, owner inbox and authenticated sender',async t=>{
- process.env.YANDEX_APP_PASSWORD='test-only';t.after(()=>{process.env.YANDEX_APP_PASSWORD=''});
+ process.env.YANDEX_APP_PASSWORD=' test- only\n';t.after(()=>{process.env.YANDEX_APP_PASSWORD=''});
  let options,payload,closed=false;
  t.mock.method(nodemailer,'createTransport',opts=>{options=opts;return {async sendMail(mail){payload=mail;return {accepted:[mail.to[0].address]}},close(){closed=true}}});
  const result=await send();assert.equal(result.statusCode,200);assert.equal(result.data.ok,true);
  assert.equal(options.host,'smtp.yandex.ru');assert.equal(options.port,465);assert.equal(options.secure,true);
+ assert.equal(options.auth.pass,'test-only');
  assert.equal(payload.to[0].address,'artur.stroyekspert@yandex.ru');assert.equal(payload.from.address,options.auth.user);
  assert.match(payload.text,/Тип вопроса: Не указан/);assert.equal(closed,true);
 });

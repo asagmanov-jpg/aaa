@@ -73,7 +73,8 @@ export default async function handler(request, response) {
     return reply(response, 422, {ok: false, message: 'Обновите страницу и повторите отправку.'});
   }
 
-  const password = process.env.YANDEX_APP_PASSWORD;
+  // App passwords may be copied with display spaces or a trailing newline.
+  const password = (process.env.YANDEX_APP_PASSWORD || '').replace(/\s/g, '');
   const user = process.env.YANDEX_SMTP_USER || 'artur.stroyekspert@yandex.ru';
   const to = process.env.OPORA_MAIL_TO || 'artur.stroyekspert@yandex.ru';
   if (!password) {
@@ -114,7 +115,15 @@ export default async function handler(request, response) {
     }
     return reply(response, 200, {ok: true});
   } catch (error) {
-    console.error('SMTP delivery failed:', error?.code || 'Error');
+    // Never log the raw provider response: classify it into fixed safe labels.
+    const responseText = String(error?.response || '');
+    const reason = /application.?password/i.test(responseText) ? 'APP_PASSWORD_REQUIRED'
+      : /invalid user or password|invalid credentials/i.test(responseText) ? 'INVALID_CREDENTIALS'
+      : /disabled|not enabled|access denied/i.test(responseText) ? 'ACCESS_DISABLED'
+      : /too many|rate limit|temporarily/i.test(responseText) ? 'TEMPORARY_LIMIT'
+      : /user not found|no such user/i.test(responseText) ? 'USER_NOT_FOUND' : 'OTHER';
+    console.error('SMTP delivery failed:', error?.code || 'Error',
+      'status:', Number(error?.responseCode) || 0, 'reason:', reason);
     return reply(response, 502, {ok: false, message: genericFailure});
   } finally {
     clearTimeout(timeout);
