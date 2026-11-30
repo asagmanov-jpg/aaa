@@ -65,6 +65,9 @@
       state.className='form-state is-success';
       state.textContent='Спасибо! Заявка отправлена. Открываем страницу подтверждения…';
       form.reset();if(started)started.value=String(Date.now());
+      if (typeof window.oporaTrackLeadSuccess === 'function') {
+        try { await window.oporaTrackLeadSuccess(); } catch (_) { /* Analytics must not block delivery. */ }
+      }
       window.location.assign('/thank-you');
     }catch(err){
       state.className='form-state is-error';
